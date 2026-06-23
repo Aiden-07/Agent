@@ -3,6 +3,9 @@
  */
 
 (function() {
+    const MAX_ORG_DEPTH = 6;
+    const MAX_CHILD_DEPARTMENTS = 100;
+
     let organizations = [
         { id: 'company', name: '示例科技公司', parentId: null, ownerId: 1 },
         { id: 'strategy', name: '战略运营部', parentId: 'company', ownerId: 2 },
@@ -23,20 +26,21 @@
     let users = [
         { id: 1, name: '员工一', phone: '13800000001', email: 'pm@vagent.ai', role: ['主管理员'], department: '示例科技公司', departmentId: 'company', status: 'normal', title: '总经理', employeeNo: '60001', managerId: null, accountType: '个人账号', joinDate: '2023-10-01' },
         { id: 2, name: '员工二', phone: '13900000002', email: 'chen@vagent.ai', role: ['主管理员'], department: '战略运营部', departmentId: 'strategy', status: 'normal', title: '运营负责人', employeeNo: '60021', managerId: 1, accountType: '个人账号', joinDate: '2023-11-15' },
-        { id: 3, name: '员工三', phone: '13700000003', email: 'gu@vagent.ai', role: ['普通用户'], department: '产品中心', departmentId: 'research', status: 'normal', title: '产品负责人', employeeNo: '', managerId: 1, accountType: '个人账号', joinDate: '2023-12-01' },
+        { id: 3, name: '员工三', phone: '13700000003', email: 'gu@vagent.ai', role: ['普通用户'], department: '产品中心', departmentId: 'research', status: 'normal', title: '产品负责人', employeeNo: '', managerId: 1, accountType: '个人账号', source: '手动创建', joinDate: '2023-12-01' },
         { id: 4, name: '员工四', phone: '13600000004', email: 'gu.luping@vagent.ai', role: ['管理员'], department: '研发中心', departmentId: 'tech', status: 'normal', title: '技术负责人', employeeNo: '', managerId: 1, accountType: '个人账号', joinDate: '2024-01-10' },
-        { id: 5, name: '员工五', phone: '13500000005', email: 'zhou@vagent.ai', role: ['普通用户'], department: '业务系统部', departmentId: 'digital', status: 'normal', title: '产品经理', employeeNo: '63429', managerId: 8, accountType: '个人账号', joinDate: '2024-01-15' },
+        { id: 5, name: '员工五', phone: '13500000005', email: 'zhou@vagent.ai', role: ['普通用户'], department: '业务系统部', departmentId: 'digital', status: 'normal', title: '产品经理', employeeNo: '63429', managerId: 8, accountType: '个人账号', source: '手动创建', joinDate: '2024-01-15' },
         { id: 6, name: '员工六', phone: '13400000006', email: 'lai@vagent.ai', role: ['普通用户'], department: '客户成功中心', departmentId: 'property-bg', status: 'normal', title: '客户成功经理', employeeNo: '70785', managerId: 1, accountType: '个人账号', joinDate: '2024-02-01' },
         { id: 7, name: '员工七', phone: '13300000007', email: 'wang@vagent.ai', role: ['普通用户'], department: '用户研究组', departmentId: 'lab', status: 'normal', title: '用户研究员', employeeNo: '70112', managerId: 3, accountType: '个人账号', joinDate: '2024-02-20' },
         { id: 8, name: '员工八', phone: '13200000008', email: 'james@vagent.ai', role: ['开发者'], department: '平台产品组', departmentId: 'platform', status: 'normal', title: '前端负责人', employeeNo: '70231', managerId: 4, accountType: '个人账号', joinDate: '2024-03-05' },
         { id: 9, name: '员工九', phone: '13100000009', email: 'olivia@vagent.ai', role: ['管理员'], department: '销售中心', departmentId: 'city', status: 'normal', title: '销售负责人', employeeNo: '70562', managerId: 1, accountType: '个人账号', joinDate: '2024-03-10' },
-        { id: 10, name: '员工十', phone: '13000000010', email: 'william@vagent.ai', role: ['普通用户'], department: '质量保障部', departmentId: 'testing', status: 'normal', title: '测试工程师', employeeNo: '70619', managerId: 4, accountType: '个人账号', joinDate: '2024-03-15' },
+        { id: 10, name: '员工十', phone: '13000000010', email: 'william@vagent.ai', role: ['普通用户'], department: '质量保障部', departmentId: 'testing', status: 'normal', title: '测试工程师', employeeNo: '70619', managerId: 4, accountType: '个人账号', source: '手动创建', joinDate: '2024-03-15' },
         { id: 11, name: '员工十一', phone: '13800000011', email: 'sophia@vagent.ai', role: ['普通用户'], department: '华北销售组', departmentId: 'beijing', status: 'locked', title: '区域销售', employeeNo: '70688', managerId: 9, accountType: '个人账号', joinDate: '2024-03-20' },
         { id: 12, name: '员工十二', phone: '13900000012', email: 'robert@vagent.ai', role: ['开发者'], department: '数字化中心', departmentId: 'info', status: 'normal', title: '运维工程师', employeeNo: '70701', managerId: 4, accountType: '个人账号', joinDate: '2024-04-01' },
-        { id: 13, name: '员工十三', phone: '13800000013', email: 'data01@vagent.ai', role: ['普通用户'], department: '数据分析组', departmentId: 'data-team', status: 'normal', title: '数据分析师', employeeNo: '70713', managerId: 12, accountType: '个人账号', joinDate: '2024-04-12' },
+        { id: 13, name: '员工十三', phone: '13800000013', email: 'data01@vagent.ai', role: ['普通用户'], department: '数据分析组', departmentId: 'data-team', status: 'normal', title: '数据分析师', employeeNo: '70713', managerId: 12, accountType: '个人账号', source: '手动创建', joinDate: '2024-04-12' },
         { id: 14, name: '员工十四', phone: '13800000014', email: 'data02@vagent.ai', role: ['开发者'], department: '数据分析组', departmentId: 'data-team', status: 'normal', title: '数据工程师', employeeNo: '70714', managerId: 12, accountType: '个人账号', joinDate: '2024-04-18' },
-        { id: 15, name: '员工十五', phone: '13800000015', email: 'sales.east@vagent.ai', role: ['普通用户'], department: '华东销售组', departmentId: 'shanghai', status: 'normal', title: '区域销售', employeeNo: '70715', managerId: 9, accountType: '个人账号', joinDate: '2024-05-06' }
+        { id: 15, name: '员工十五', phone: '13800000015', email: 'sales.east@vagent.ai', role: ['普通用户'], department: '华东销售组', departmentId: 'shanghai', status: 'normal', title: '区域销售', employeeNo: '70715', managerId: 9, accountType: '个人账号', source: '手动创建', joinDate: '2024-05-06' }
     ];
+    users = users.map(user => ({ ...user, source: user.source || '企业微信' }));
 
     let currentEditingId = null;
     let selectedOrgId = 'company';
@@ -65,7 +69,6 @@
         renderOrgTree();
         renderUserTable();
         setupEventListeners();
-        setupSmartContactInput();
         setupRoleSelect();
         updateBatchSelectedCount();
     }
@@ -80,7 +83,7 @@
             });
         }
 
-        ['user-role-filter', 'user-status-filter'].forEach(id => {
+        ['user-role-filter', 'user-status-filter', 'user-source-filter'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.addEventListener('change', () => {
                 persistFilters();
@@ -113,34 +116,11 @@
         roleSelect.addEventListener('change', () => hideError('user-role-error'));
     }
 
-    function setupSmartContactInput() {
-        const combinedInput = document.getElementById('user-combined-contact');
-        if (!combinedInput || combinedInput.dataset.bound === 'true') return;
-        combinedInput.dataset.bound = 'true';
-        combinedInput.addEventListener('input', function() {
-            const val = this.value.trim();
-            if (!val) {
-                hideError('user-combined-contact-error');
-                return;
-            }
-            const isPhone = /^\d+$/.test(val);
-            const isEmail = val.includes('@');
-            if (isPhone && val.length > 11) {
-                showError('user-combined-contact-error', '手机号格式错误（长度过长）');
-            } else if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-                showError('user-combined-contact-error', '邮箱格式错误');
-            } else if (!isPhone && !isEmail) {
-                showError('user-combined-contact-error', '请输入有效的手机号或邮箱');
-            } else {
-                hideError('user-combined-contact-error');
-            }
-        });
-    }
-
     function persistFilters() {
         const params = {
             role: document.getElementById('user-role-filter')?.value || '所有角色',
-            status: document.getElementById('user-status-filter')?.value || '所有状态'
+            status: document.getElementById('user-status-filter')?.value || '所有状态',
+            source: document.getElementById('user-source-filter')?.value || '所有来源'
         };
         localStorage.setItem('userMgmtFilters', JSON.stringify(params));
     }
@@ -152,6 +132,7 @@
             const params = JSON.parse(saved);
             if (document.getElementById('user-role-filter')) document.getElementById('user-role-filter').value = params.role || '所有角色';
             if (document.getElementById('user-status-filter')) document.getElementById('user-status-filter').value = params.status || '所有状态';
+            if (document.getElementById('user-source-filter')) document.getElementById('user-source-filter').value = params.source || '所有来源';
         } catch (e) {
             console.error('Failed to restore filters', e);
         }
@@ -174,6 +155,40 @@
 
     function getOrgChildren(parentId) {
         return organizations.filter(org => org.parentId === parentId);
+    }
+
+    function getOrgDepth(orgId) {
+        let depth = 0;
+        let current = getOrgById(orgId);
+        while (current) {
+            depth += 1;
+            current = getOrgById(current.parentId);
+        }
+        return depth;
+    }
+
+    function getChildDepartmentCount(parentId, excludeId) {
+        return organizations.filter(org => org.parentId === parentId && org.id !== excludeId).length;
+    }
+
+    function getAddChildDepartmentBlockReason(parentId, excludeId) {
+        const parent = getOrgById(parentId);
+        if (!parent) return '请选择有效的上级部门';
+        if (getOrgDepth(parentId) >= MAX_ORG_DEPTH) {
+            return '组织层级已达上限，请调整上级部门后再添加';
+        }
+        if (getChildDepartmentCount(parentId, excludeId) >= MAX_CHILD_DEPARTMENTS) {
+            return '当前上级部门下子部门数量已达上限';
+        }
+        return '';
+    }
+
+    function canAddChildDepartment(parentId, excludeId) {
+        return !getAddChildDepartmentBlockReason(parentId, excludeId);
+    }
+
+    function hasInvalidDepartmentNameChars(name) {
+        return /[\u0000-\u001f\u007f]/.test(name);
     }
 
     function getDescendantOrgIds(orgId) {
@@ -250,6 +265,14 @@
             const children = isCollapsed ? '' : orgChildren.map(child => renderNode(child, level + 1)).join('');
             const isActive = selectedOrgId === org.id;
             const count = getOrgMemberCount(org.id);
+            const canAddChild = canAddChildDepartment(org.id);
+            const addButton = canAddChild
+                ? `<button type="button" onclick="addChildDepartment('${org.id}')" class="w-6 h-6 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-50" title="添加子部门">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                   </button>`
+                : `<button type="button" onclick="showDepartmentLimitTip('${org.id}')" class="w-6 h-6 rounded text-gray-300 cursor-not-allowed" title="${esc(getAddChildDepartmentBlockReason(org.id))}" aria-disabled="true">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                   </button>`;
             const toggleButton = hasChildren
                 ? `<button type="button" onclick="toggleOrganization('${org.id}', event)" class="w-5 h-8 flex items-center justify-center text-gray-500 hover:text-blue-600 flex-shrink-0" aria-label="${isCollapsed ? '展开' : '折叠'}${esc(org.name)}">
                         <span class="org-toggle-caret ${isCollapsed ? '' : 'org-toggle-caret-expanded'}"></span>
@@ -266,9 +289,7 @@
                             <span class="text-xs ${isActive ? 'text-blue-500' : 'text-gray-400'}">${count}人</span>
                         </button>
                         <div class="flex items-center pr-1 opacity-0 group-hover/org:opacity-100 transition-opacity">
-                            <button type="button" onclick="addChildDepartment('${org.id}')" class="w-6 h-6 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-50" title="添加子部门">
-                                <i class="fa-solid fa-plus text-xs"></i>
-                            </button>
+                            ${addButton}
                             <button type="button" onclick="openDepartmentModal('${org.id}')" class="w-6 h-6 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-50" title="编辑部门">
                                 <i class="fa-solid fa-pen text-xs"></i>
                             </button>
@@ -281,6 +302,7 @@
 
         const root = getOrgById('company') || organizations[0];
         tree.innerHTML = renderNode(root, 0);
+        updateAddDepartmentButtonState();
     }
 
     window.toggleOrganization = function(orgId, event) {
@@ -299,6 +321,23 @@
         localStorage.setItem('userMgmtSelectedOrg', orgId);
         renderOrgTree();
         renderUserTable();
+    };
+
+    function updateAddDepartmentButtonState() {
+        const button = document.getElementById('add-child-department-button');
+        if (!button) return;
+        const reason = getAddChildDepartmentBlockReason(selectedOrgId || 'company');
+        button.disabled = !!reason;
+        button.title = reason || '添加子部门';
+        button.classList.toggle('opacity-50', !!reason);
+        button.classList.toggle('cursor-not-allowed', !!reason);
+        button.classList.toggle('hover:bg-gray-50', !reason);
+        button.classList.toggle('hover:border-gray-300', !reason);
+    }
+
+    window.showDepartmentLimitTip = function(parentId) {
+        const reason = getAddChildDepartmentBlockReason(parentId);
+        if (reason) showToast(reason, 'warning');
     };
 
     window.syncOrganizationFromThirdParty = function() {
@@ -331,6 +370,7 @@
         const keyword = (document.getElementById('org-search-input')?.value || '').trim().toLowerCase();
         const selectedRole = document.getElementById('user-role-filter')?.value || '所有角色';
         const selectedStatus = document.getElementById('user-status-filter')?.value || '所有状态';
+        const selectedSource = document.getElementById('user-source-filter')?.value || '所有来源';
         const visibleOrgIds = getDescendantOrgIds(selectedOrgId);
 
         return users.filter(user => {
@@ -347,7 +387,8 @@
                 orgPath.includes(keyword);
             const matchesRole = selectedRole === '所有角色' || roles.includes(selectedRole);
             const matchesStatus = selectedStatus === '所有状态' || user.status === selectedStatus;
-            return matchesOrg && matchesKeyword && matchesRole && matchesStatus;
+            const matchesSource = selectedSource === '所有来源' || (user.source || '企业微信') === selectedSource;
+            return matchesOrg && matchesKeyword && matchesRole && matchesStatus && matchesSource;
         });
     }
 
@@ -369,7 +410,7 @@
         updateBatchSelectedCount();
 
         if (filteredUsers.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="10" class="px-6 py-10 text-center text-gray-400">暂无成员数据</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="11" class="px-6 py-10 text-center text-gray-400">暂无成员数据</td></tr>`;
             if (window.syncDataTable) window.syncDataTable('user-data-table', { storageKey: 'dt-colwidths-users-org' });
             return;
         }
@@ -380,6 +421,7 @@
             const initials = user.name.substring(0, 2).toUpperCase();
             const avatarColor = user.status === 'normal' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500';
             const statusBadge = getStatusBadge(user.status);
+            const sourceBadge = getSourceBadge(user.source);
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-gray-50 group transition-colors';
             tr.innerHTML = `
@@ -395,6 +437,7 @@
                 </td>
                 <td class="px-4 py-3 whitespace-nowrap"><span class="inline-flex px-2 py-0.5 rounded text-xs bg-blue-50 text-blue-700">${esc(roleDisplay || '-')}</span></td>
                 <td class="px-4 py-3 whitespace-nowrap">${statusBadge}</td>
+                <td class="px-4 py-3 whitespace-nowrap">${sourceBadge}</td>
                 <td class="px-4 py-3 min-w-[180px]"><span class="dt-cell-ellipsis inline-block max-w-full" title="${esc(getOrgPath(user.departmentId))}">${esc(getOrgPath(user.departmentId))}</span></td>
                 <td class="px-4 py-3 text-gray-700 whitespace-nowrap">${esc(user.title || '-')}</td>
                 <td class="px-4 py-3 text-gray-600 whitespace-nowrap">${esc(user.employeeNo || '-')}</td>
@@ -447,6 +490,14 @@
         return '<span class="inline-flex items-center gap-1 text-gray-500"><span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>离职</span>';
     }
 
+    function getSourceBadge(source) {
+        const display = source === '企业微信' ? '企业微信' : '手动创建';
+        const className = display === '企业微信'
+            ? 'bg-emerald-50 text-emerald-700'
+            : 'bg-gray-100 text-gray-600';
+        return `<span class="inline-flex px-2 py-0.5 rounded text-xs ${className}">${display}</span>`;
+    }
+
     function renderDepartmentOptions() {
         const departmentSelect = document.getElementById('user-department');
         const parentSelect = document.getElementById('department-parent');
@@ -458,10 +509,31 @@
 
     }
 
+    function setUserFormEditability(user) {
+        const isThirdPartyUser = !!user && user.source === '企业微信';
+        const lockedFieldIds = [
+            'user-name',
+            'user-department',
+            'user-title',
+            'user-employee-no',
+            'user-phone',
+            'user-email'
+        ];
+        lockedFieldIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.disabled = isThirdPartyUser;
+            el.classList.toggle('bg-gray-100', isThirdPartyUser);
+            el.classList.toggle('text-gray-500', isThirdPartyUser);
+            el.classList.toggle('cursor-not-allowed', isThirdPartyUser);
+        });
+    }
+
     window.openAddUserModal = function() {
         currentEditingId = null;
         document.getElementById('user-form')?.reset();
         renderDepartmentOptions();
+        setUserFormEditability(null);
         const roleSelect = document.getElementById('user-role');
         if (roleSelect) roleSelect.value = '普通用户';
         const statusSelect = document.getElementById('user-status');
@@ -469,7 +541,6 @@
         document.querySelectorAll('.error-msg').forEach(el => el.classList.add('hidden'));
         document.getElementById('user-modal-title').textContent = '新增成员';
         document.getElementById('user-password-field').classList.remove('hidden');
-        document.getElementById('user-contact-add-group').classList.remove('hidden');
         document.getElementById('user-contact-edit-group').classList.remove('hidden');
         const dept = document.getElementById('user-department');
         if (dept) dept.value = selectedOrgId || 'company';
@@ -497,12 +568,14 @@
         document.querySelectorAll('.error-msg').forEach(el => el.classList.add('hidden'));
         document.getElementById('user-modal-title').textContent = '编辑成员';
         document.getElementById('user-password-field').classList.add('hidden');
-        document.getElementById('user-contact-add-group').classList.add('hidden');
         document.getElementById('user-contact-edit-group').classList.remove('hidden');
+        setUserFormEditability(user);
         openModal('user-modal');
     };
 
     window.saveUser = function() {
+        const editingUser = currentEditingId ? users.find(u => u.id === currentEditingId) : null;
+        const isThirdPartyEditing = !!editingUser && editingUser.source === '企业微信';
         const name = document.getElementById('user-name').value.trim();
         const departmentId = document.getElementById('user-department').value;
         const departmentOrg = getOrgById(departmentId);
@@ -516,14 +589,14 @@
         const email = document.getElementById('user-email').value.trim();
         let isValid = true;
 
-        if (!name) {
+        if (!isThirdPartyEditing && !name) {
             showError('user-name-error', '请输入姓名');
             isValid = false;
         } else {
             hideError('user-name-error');
         }
 
-        if (!departmentOrg) {
+        if (!isThirdPartyEditing && !departmentOrg) {
             showError('user-department-error', '请选择所属部门');
             isValid = false;
         } else {
@@ -537,38 +610,23 @@
             hideError('user-role-error');
         }
 
-        if (!phone && !email) {
-            showError('user-phone-error', '手机号或邮箱至少填写一项');
+        if (!isThirdPartyEditing && !phone) {
+            showError('user-phone-error', '请输入手机号');
             isValid = false;
         } else {
             hideError('user-phone-error');
             hideError('user-email-error');
-            if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+            if (!isThirdPartyEditing && !/^1[3-9]\d{9}$/.test(phone)) {
                 showError('user-phone-error', '手机号格式不正确');
                 isValid = false;
             }
-            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            if (!isThirdPartyEditing && email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
                 showError('user-email-error', '邮箱格式不正确');
                 isValid = false;
             }
         }
 
-        let loginAccount = '';
         if (!currentEditingId) {
-            const combinedVal = document.getElementById('user-combined-contact').value.trim();
-            loginAccount = combinedVal;
-            if (!combinedVal) {
-                showError('user-combined-contact-error', '请输入手机号或邮箱');
-                isValid = false;
-            } else if (/^1[3-9]\d{9}$/.test(combinedVal)) {
-                hideError('user-combined-contact-error');
-            } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(combinedVal)) {
-                hideError('user-combined-contact-error');
-            } else {
-                showError('user-combined-contact-error', '格式不正确，请输入有效的手机号或邮箱');
-                isValid = false;
-            }
-
             if (!password) {
                 showError('user-password-error', '请输入密码');
                 isValid = false;
@@ -585,18 +643,26 @@
         if (currentEditingId) {
             const userIndex = users.findIndex(u => u.id === currentEditingId);
             if (userIndex > -1) {
-                users[userIndex] = {
-                    ...users[userIndex],
-                    name,
-                    department: departmentOrg.name,
-                    departmentId,
-                    title,
-                    employeeNo,
-                    phone,
-                    email,
-                    role: selectedRoles,
-                    status
-                };
+                if (isThirdPartyEditing) {
+                    users[userIndex] = {
+                        ...users[userIndex],
+                        role: selectedRoles,
+                        status
+                    };
+                } else {
+                    users[userIndex] = {
+                        ...users[userIndex],
+                        name,
+                        department: departmentOrg.name,
+                        departmentId,
+                        title,
+                        employeeNo,
+                        phone,
+                        email,
+                        role: selectedRoles,
+                        status
+                    };
+                }
                 showToast('成员更新成功', 'success');
                 logOperation('更新成员', `更新了成员 ${name} 的组织关系与基础信息`);
             }
@@ -610,10 +676,10 @@
                 employeeNo: employeeNo || String(Date.now()).slice(-6),
                 phone,
                 email,
-                loginAccount,
                 role: selectedRoles,
                 password,
                 status,
+                source: '手动创建',
                 joinDate: new Date().toISOString().split('T')[0]
             });
             showToast('成员创建成功', 'success');
@@ -654,6 +720,11 @@
     }
 
     window.addChildDepartment = function(parentId) {
+        const reason = getAddChildDepartmentBlockReason(parentId || selectedOrgId || 'company');
+        if (reason) {
+            showToast(reason, 'warning');
+            return;
+        }
         selectedOrgId = parentId || selectedOrgId || 'company';
         collapsedOrgIds.delete(selectedOrgId);
         localStorage.setItem('userMgmtCollapsedOrgs', JSON.stringify(Array.from(collapsedOrgIds)));
@@ -664,6 +735,14 @@
     };
 
     window.openDepartmentModal = function(departmentId, editCurrent) {
+        const isEditing = !!(editCurrent ? selectedOrgId : departmentId);
+        if (!isEditing) {
+            const reason = getAddChildDepartmentBlockReason(selectedOrgId || 'company');
+            if (reason) {
+                showToast(reason, 'warning');
+                return;
+            }
+        }
         editingDepartmentId = editCurrent ? selectedOrgId : (departmentId || null);
         renderDepartmentOptions();
         document.getElementById('department-form')?.reset();
@@ -680,7 +759,9 @@
             parentSelect.value = org.parentId || org.id;
             parentSelect.disabled = org.id === 'company';
             Array.from(parentSelect.options).forEach(option => {
-                option.disabled = option.value === org.id || isDescendantOrg(option.value, org.id);
+                const blockedByHierarchy = option.value === org.id || isDescendantOrg(option.value, org.id);
+                const blockedByAddRules = !!getAddChildDepartmentBlockReason(option.value, org.id);
+                option.disabled = blockedByHierarchy || blockedByAddRules;
             });
         } else {
             title.textContent = '添加子部门';
@@ -688,7 +769,7 @@
             parentSelect.value = selectedOrgId || 'company';
             parentSelect.disabled = false;
             Array.from(parentSelect.options).forEach(option => {
-                option.disabled = false;
+                option.disabled = !!getAddChildDepartmentBlockReason(option.value);
             });
         }
 
@@ -696,11 +777,22 @@
     };
 
     window.saveDepartment = function() {
-        const name = document.getElementById('department-name').value.trim();
+        const rawName = document.getElementById('department-name').value;
+        const name = rawName.trim();
         const parentId = document.getElementById('department-parent').value;
 
         if (!name) {
             showError('department-name-error', '请输入部门名称');
+            return;
+        }
+
+        if (name.length < 2 || name.length > 30) {
+            showError('department-name-error', '部门名称长度需为 2-30 个字符');
+            return;
+        }
+
+        if (hasInvalidDepartmentNameChars(rawName)) {
+            showError('department-name-error', '部门名称不能包含换行、制表符等特殊字符');
             return;
         }
 
@@ -712,6 +804,14 @@
         if (editingDepartmentId && (parentId === editingDepartmentId || isDescendantOrg(parentId, editingDepartmentId))) {
             showError('department-name-error', '上级部门不能选择当前部门或其下级部门');
             return;
+        }
+
+        if (!editingDepartmentId || getOrgById(editingDepartmentId)?.parentId !== parentId) {
+            const limitReason = getAddChildDepartmentBlockReason(parentId, editingDepartmentId);
+            if (limitReason) {
+                showError('department-name-error', limitReason);
+                return;
+            }
         }
 
         const duplicate = organizations.some(org =>
@@ -784,6 +884,44 @@
         logOperation(`批量${actionText}`, `批量${actionText} ${selectedIds.length} 位成员`);
     };
 
+    window.openBatchRoleModal = function() {
+        closeBatchActionsMenu();
+        const selectedIds = getSelectedUserIds();
+        if (selectedIds.length === 0) {
+            showToast('请先选择需要修改角色的成员', 'warning');
+            return;
+        }
+        const roleSelect = document.getElementById('batch-user-role');
+        const tip = document.getElementById('batch-role-selected-tip');
+        if (roleSelect) roleSelect.value = '';
+        hideError('batch-role-error');
+        if (tip) tip.textContent = `已选择 ${selectedIds.length} 位成员，确认后将统一更新为所选角色`;
+        openModal('batch-role-modal');
+    };
+
+    window.confirmBatchRoleUpdate = function() {
+        const selectedIds = getSelectedUserIds();
+        const roleSelect = document.getElementById('batch-user-role');
+        const selectedRole = roleSelect?.value || '';
+        if (selectedIds.length === 0) {
+            closeModal('batch-role-modal');
+            showToast('请先选择需要修改角色的成员', 'warning');
+            return;
+        }
+        if (!selectedRole) {
+            showError('batch-role-error', '请选择要批量设置的角色');
+            return;
+        }
+        users.forEach(user => {
+            if (selectedIds.includes(user.id)) user.role = [selectedRole];
+        });
+        closeModal('batch-role-modal');
+        renderOrgTree();
+        renderUserTable();
+        showToast(`已将 ${selectedIds.length} 位成员设置为${getRoleDisplayName(selectedRole)}`, 'success');
+        logOperation('批量修改角色', `批量将 ${selectedIds.length} 位成员角色修改为 ${getRoleDisplayName(selectedRole)}`);
+    };
+
     window.batchDeleteUsers = function() {
         closeBatchActionsMenu();
         const selectedIds = getSelectedUserIds();
@@ -814,11 +952,12 @@
             return;
         }
         const rows = [
-            ['姓名', '角色', '账号状态', '所属部门', '职位', '工号', '手机号', '邮箱'],
+            ['姓名', '角色', '账号状态', '来源', '所属部门', '职位', '工号', '手机号', '邮箱'],
             ...exportUsers.map(user => [
                 user.name,
                 getRoleDisplayText(user.role),
                 user.status === 'normal' ? '正常' : (user.status === 'locked' ? '锁定' : '离职'),
+                user.source || '手动创建',
                 getOrgPath(user.departmentId),
                 user.title || '',
                 user.employeeNo || '',
@@ -853,8 +992,8 @@
 
     window.downloadUserImportTemplate = function() {
         const rows = [
-            ['姓名', '登录账号', '所属部门', '角色', '职位', '工号'],
-            ['员工示例', 'sample@vagent.ai', getOrgPath(selectedOrgId || 'company'), '普通用户（无登录权限）', '产品经理', '80001']
+            ['姓名', '登录账号', '所属部门', '角色', '来源', '职位', '工号'],
+            ['员工示例', 'sample@vagent.ai', getOrgPath(selectedOrgId || 'company'), '普通用户（无登录权限）', '手动创建', '产品经理', '80001']
         ];
         const csv = rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
         const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8;' });
