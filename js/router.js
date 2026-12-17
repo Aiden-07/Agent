@@ -29,6 +29,8 @@ const routes = {
     'monitoring': { title: '应用监控', file: 'views/monitoring.html' },
     'evaluation': { title: '调试与评测', file: 'views/evaluation.html' },
     'agent-editor': { title: '智能体编辑', file: 'views/agent-editor.html', fullscreen: true },
+    'portal': { title: '个人门户', file: 'views/portal.html', fullscreen: true },
+    'portal-login': { title: '用户登录', file: 'views/portal-login.html', fullscreen: true },
     'login': { title: '登录', file: 'views/login.html', fullscreen: true }
 };
 
@@ -244,7 +246,11 @@ function handleHashChange() {
     const viewName = path.replace(/^\//, ''); // Remove leading '/'
     
     // Auth Guard
-    if (viewName !== 'login' && !checkAuth()) {
+    if (viewName === 'portal' && !checkAuth() && !sessionStorage.getItem('vagent_portal_user')) {
+        switchView('portal-login');
+        return;
+    }
+    if (!['login','portal-login','portal'].includes(viewName) && !checkAuth()) {
         switchView('login');
         return;
     }
