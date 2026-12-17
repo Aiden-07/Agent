@@ -11,7 +11,25 @@
             <button type="button" data-action="assistant"><i class="fa-solid fa-robot"></i><span>助理</span></button>
         </nav>
         <div class="portal-history" aria-label="会话记录"></div>
-        <footer><button type="button" data-action="account"><span class="portal-avatar">演</span><span>演示用户</span></button><button type="button" data-action="notifications" aria-label="通知"><i class="fa-regular fa-bell"></i></button></footer>
+        <footer class="portal-account">
+            <button type="button" class="portal-account-trigger" data-action="account" aria-label="账号菜单" aria-expanded="false" aria-controls="portal-account-menu">
+                <span class="portal-avatar" data-account-avatar>演</span><span data-account-name>演示用户</span>
+            </button>
+            <button type="button" data-action="notifications" aria-label="通知"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
+            <section id="portal-account-menu" class="portal-account-menu" aria-label="账号菜单" hidden>
+                <div class="portal-account-profile">
+                    <span class="portal-avatar" data-account-avatar>演</span>
+                    <div><strong data-account-name>演示用户</strong><small>138****0000</small></div>
+                </div>
+                <div class="portal-account-usage"><span>积分用量</span><strong>不限额</strong></div>
+                <div class="portal-account-actions">
+                    <button type="button" data-action="account-settings"><i class="fa-solid fa-gear" aria-hidden="true"></i>设置</button>
+                    <button type="button" data-action="account-credits"><i class="fa-solid fa-server" aria-hidden="true"></i>我的积分</button>
+                    <button type="button" data-action="account-admin"><i class="fa-solid fa-gauge" aria-hidden="true"></i>前往管理端</button>
+                    <button type="button" data-action="account-logout"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>退出登录</button>
+                </div>
+            </section>
+        </footer>
     </aside>
     <div class="portal-main">
         <div class="portal-thread" aria-live="polite"></div>
