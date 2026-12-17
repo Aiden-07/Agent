@@ -1,0 +1,84 @@
+.fa-solid,
+.fa-regular {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  min-width: 1em;
+  height: 1em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.fa-robot::before { content: "AI"; font-size: 0.68em; }
+.fa-user-tie::before { content: "人"; font-size: 0.82em; }
+.fa-language::before { content: "译"; font-size: 0.82em; }
+.fa-book-open::before,
+.fa-book::before { content: "▣"; }
+.fa-file-pdf::before,
+.fa-file-word::before,
+.fa-file-excel::before,
+.fa-file-lines::before,
+.fa-regular.fa-file::before { content: "▤"; }
+.fa-copy::before { content: "⧉"; }
+.fa-rotate-right::before,
+.fa-rotate::before { content: "↻"; }
+.fa-thumbs-up::before { content: "👍"; font-size: 0.78em; }
+.fa-thumbs-down::before { content: "↓"; }
+.fa-chevron-up::before { content: "↑"; }
+.fa-chevron-down::before { content: "↓"; }
+.fa-xmark::before,
+.fa-times::before { content: "×"; }
+.fa-expand-alt::before { content: "□"; }
+.fa-arrow-up-right-from-square::before { content: "↗"; }
+.fa-location-dot::before { content: "●"; }
+.fa-circle-notch::before { content: "◌"; }
+.fa-circle-check::before { content: "✓"; }
+.fa-circle-xmark::before { content: "×"; }
+.fa-arrow-up::before { content: "↑"; }
+.fa-arrow-right-from-bracket::before { content: "↪"; }
+.fa-angle-right::before,
+.fa-chevron-right::before { content: "›"; }
+.fa-bars::before { content: "☰"; }
+.fa-bolt::before { content: "⚡"; }
+.fa-brain::before { content: "脑"; font-size: 0.72em; }
+.fa-building::before { content: "▦"; }
+.fa-chart-line::before { content: "⌁"; }
+.fa-check::before { content: "✓"; }
+.fa-code::before,
+.fa-file-code::before { content: "</>"; font-size: 0.62em; }
+.fa-cog::before,
+.fa-gear::before { content: "⚙"; }
+.fa-comment-dots::before { content: "…"; }
+.fa-database::before { content: "▣"; }
+.fa-ellipsis::before { content: "…"; }
+.fa-external-link-alt::before { content: "↗"; }
+.fa-inbox::before { content: "▤"; }
+.fa-language::before { content: "译"; font-size: 0.82em; }
+.fa-layer-group::before { content: "▧"; }
+.fa-lightbulb::before { content: "◉"; }
+.fa-paperclip::before { content: "⌕"; }
+.fa-pen::before,
+.fa-pen-nib::before { content: "✎"; }
+.fa-plane::before { content: "➤"; }
+.fa-plus::before { content: "+"; }
+.fa-project-diagram::before { content: "⌬"; }
+.fa-puzzle-piece::before { content: "▨"; }
+.fa-rotate-left::before { content: "↶"; }
+.fa-scale-balanced::before { content: "⚖"; }
+.fa-search::before { content: "⌕"; }
+.fa-server::before { content: "▤"; }
+.fa-shield-halved::before,
+.fa-user-shield::before { content: "◇"; }
+.fa-spin::before,
+.fa-spinner::before { content: "◌"; }
+.fa-stop::before { content: "■"; }
+.fa-trash::before { content: "×"; }
+.fa-user::before { content: "人"; font-size: 0.82em; }
+.fa-user-plus::before { content: "人+"; font-size: 0.62em; }
+.fa-users-cog::before,
+.fa-users-slash::before { content: "群"; font-size: 0.72em; }
+.fa-vial::before { content: "▱"; }
+.fa-wand-magic-sparkles::before { content: "✦"; }
+.fa-sliders::before { content: "≡"; }
