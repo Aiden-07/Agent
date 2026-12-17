@@ -17,18 +17,20 @@
         <div class="portal-thread" aria-live="polite"></div>
         <div class="portal-compose-area">
             <div class="portal-welcome"><h1>今天帮你做些什么</h1><p>描述你的任务，用 @ 调用专家、技能与连接器，用 / 调用命令，剩下的交给我</p></div>
+            <div class="portal-experts" aria-label="常用专家"></div>
             <form class="portal-composer">
                 <label class="sr-only" for="portal-message">消息</label>
                 <textarea id="portal-message" rows="2" placeholder="描述任务，输入 @ 调用专家、技能与连接器，输入 / 调用命令"></textarea>
                 <div class="portal-compose-tools">
-                    <button type="button" data-action="picker" aria-label="选择专家、技能与连接器" aria-haspopup="dialog"><i class="fa-solid fa-plus"></i></button>
+                    <button type="button" data-action="plus" aria-label="添加资料、专家、技能或连接器" aria-haspopup="dialog" aria-expanded="false"><i class="fa-solid fa-plus"></i></button>
                     <button type="button" data-action="web" aria-label="联网搜索" aria-pressed="false"><i class="fa-solid fa-globe"></i></button>
                     <span class="portal-selection"></span>
                     <button type="submit" aria-label="发送消息" disabled><i class="fa-solid fa-paper-plane"></i></button>
                 </div>
-                <div class="portal-picker" role="dialog" aria-label="选择专家、技能与连接器" hidden></div>
+                <input type="file" class="portal-file-input" multiple hidden>
+                <div class="portal-picker" role="dialog" aria-label="添加到对话" hidden></div>
             </form>
-            <div class="portal-command"><small>常用命令</small><button type="button" data-action="command"><small>工作区</small><b>/提bug</b><span>根据问题描述整理缺陷单与复现步骤。</span></button></div>
+            <div class="portal-command"><small>常用命令</small><div class="portal-command-list"></div></div>
         </div>
     </div>
     <dialog class="portal-dialog"></dialog>
