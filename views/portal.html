@@ -1,0 +1,35 @@
+<section id="portal" class="portal">
+    <aside class="portal-sidebar" aria-label="门户导航">
+        <header><div class="portal-wordmark">Agent<span>Core</span></div><button type="button" data-action="collapse" aria-label="折叠侧边栏"><i class="fa-solid fa-bars"></i></button></header>
+        <nav>
+            <button type="button" class="portal-new" data-action="new"><i class="fa-solid fa-plus"></i><span>新建对话</span></button>
+            <button type="button" data-action="search"><i class="fa-solid fa-search"></i><span>搜索</span></button>
+            <button type="button" data-action="catalog"><i class="fa-regular fa-user"></i><span>专家 · 技能 · 连接器</span></button>
+            <button type="button" data-action="space"><i class="fa-regular fa-folder"></i><span>空间</span></button>
+            <button type="button" data-action="automation"><i class="fa-regular fa-clock"></i><span>自动化中心</span></button>
+            <button type="button" data-action="approval"><i class="fa-solid fa-stamp"></i><span>审批</span></button>
+            <button type="button" data-action="assistant"><i class="fa-solid fa-robot"></i><span>助理</span></button>
+        </nav>
+        <div class="portal-history" aria-label="会话记录"></div>
+        <footer><button type="button" data-action="account"><span class="portal-avatar">演</span><span>演示用户</span></button><button type="button" data-action="notifications" aria-label="通知"><i class="fa-regular fa-bell"></i></button></footer>
+    </aside>
+    <div class="portal-main">
+        <div class="portal-thread" aria-live="polite"></div>
+        <div class="portal-compose-area">
+            <div class="portal-welcome"><h1>今天帮你做些什么</h1><p>描述你的任务，用 @ 调用专家、技能与连接器，用 / 调用命令，剩下的交给我</p></div>
+            <form class="portal-composer">
+                <label class="sr-only" for="portal-message">消息</label>
+                <textarea id="portal-message" rows="2" placeholder="描述任务，输入 @ 调用专家、技能与连接器，输入 / 调用命令"></textarea>
+                <div class="portal-compose-tools">
+                    <button type="button" data-action="picker" aria-label="选择专家、技能与连接器" aria-haspopup="dialog"><i class="fa-solid fa-plus"></i></button>
+                    <button type="button" data-action="web" aria-label="联网搜索" aria-pressed="false"><i class="fa-solid fa-globe"></i></button>
+                    <span class="portal-selection"></span>
+                    <button type="submit" aria-label="发送消息" disabled><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+                <div class="portal-picker" role="dialog" aria-label="选择专家、技能与连接器" hidden></div>
+            </form>
+            <div class="portal-command"><small>常用命令</small><button type="button" data-action="command"><small>工作区</small><b>/提bug</b><span>根据问题描述整理缺陷单与复现步骤。</span></button></div>
+        </div>
+    </div>
+    <dialog class="portal-dialog"></dialog>
+</section>
