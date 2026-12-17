@@ -104,3 +104,43 @@ body:has(#portal) .eas-fab {display:none}
     border-radius:2px;
 }
 .portal-submenu button[data-online],.portal-submenu button[data-local] {padding-inline:10px}
+
+.portal-sidebar .portal-account {position:relative;gap:8px}
+.portal-sidebar .portal-account-trigger {
+    flex:1;
+    min-width:0;
+    padding:5px 6px;
+    border-radius:8px;
+    text-align:left;
+}
+.portal-sidebar .portal-account-trigger[aria-expanded=true] {background:#ecf0f5}
+.portal-account-trigger [data-account-name] {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.portal-account-menu {
+    position:absolute;
+    z-index:10;
+    left:-2px;
+    right:-2px;
+    bottom:calc(100% + 8px);
+    background:#fff;
+    color:#202735;
+    padding:12px;
+    border:1px solid #e3e8ef;
+    border-radius:14px;
+    box-shadow:0 12px 28px #24345118;
+}
+.portal-account-menu[hidden] {display:none}
+.portal-account-profile {display:flex;align-items:center;gap:10px;padding:4px 4px 9px}
+.portal-account-profile .portal-avatar {width:36px;height:36px;flex:none;font-size:16px}
+.portal-account-profile strong,.portal-account-profile small {display:block}
+.portal-account-profile small,.portal-account-usage span {color:#8792a5}
+.portal-account-usage {display:flex;justify-content:space-between;gap:10px;padding:7px 4px 10px;border-bottom:1px solid #e4e9f0}
+.portal-account-usage strong {font-weight:500}
+.portal-account-actions {display:grid;gap:2px;padding-top:4px}
+.portal-sidebar .portal-account-actions button {padding:7px 5px;min-height:32px;border-radius:7px;text-align:left}
+.portal-account-menu .fa-gauge::before {content:"◴"}
+.portal.collapsed .portal-account-menu {right:auto;width:236px}
+.portal.collapsed .portal-account-menu span,.portal.collapsed .portal-account-trigger .portal-avatar {display:grid}
+@media(max-width:730px){
+    .portal-account-menu {right:auto;width:min(236px,calc(100vw - 20px))}
+    .portal-sidebar footer .portal-account-menu span,.portal-sidebar .portal-account-trigger .portal-avatar {display:grid}
+}

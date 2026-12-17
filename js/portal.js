@@ -39,6 +39,8 @@
         const input = composer.querySelector('textarea');
         const picker = root.querySelector('.portal-picker');
         const dialog = root.querySelector('dialog');
+        const accountMenu = root.querySelector('#portal-account-menu');
+        const accountTrigger = root.querySelector('.portal-account-trigger');
         const threadArea = root.querySelector('.portal-thread');
         let active = null;
         let selected = '';
@@ -49,6 +51,30 @@
         const experts = () => [...builtIn,...data.experts];
         const current = () => data.threads.find(thread=>thread.id===active);
         const options = {技能:commands.map(command=>({...command,description:command.prompt})),连接器:[{id:'docs',name:'演示文档库',description:'浏览和引用工作区示例资料'}]};
+
+        function updateAccount() {
+            const name=data.displayName || '演示用户';
+            root.querySelectorAll('[data-account-name]').forEach(label=>label.textContent=name);
+            root.querySelectorAll('[data-account-avatar]').forEach(avatar=>avatar.textContent=Array.from(name)[0]);
+        }
+        function setAccountOpen(open,restoreFocus=false) {
+            accountMenu.hidden=!open;
+            accountTrigger.setAttribute('aria-expanded',String(open));
+            if(restoreFocus) accountTrigger.focus();
+        }
+        function settings() {
+            heading('设置','<form><label>门户显示名称<input name="displayName" maxlength="24" required value="'+escape(data.displayName||'演示用户')+'"></label><button class="portal-primary">保存</button></form>');
+            dialog.querySelector('form').onsubmit=event=>{
+                event.preventDefault();
+                const name=new FormData(event.currentTarget).get('displayName').trim();
+                if(!name)return;
+                data.displayName=name;
+                persist();
+                updateAccount();
+                dialog.close();
+            };
+        }
+        updateAccount();
 
         function heading(title,body) {
             dialog.innerHTML = '<header><h2>'+escape(title)+'</h2><button type="button" data-close aria-label="关闭">✕</button></header>'+body;
@@ -266,6 +292,7 @@
         }
 
         root.addEventListener('click',event=>{
+            if (!event.target.closest('.portal-account-trigger, #portal-account-menu')) setAccountOpen(false);
             const history=event.target.closest('[data-thread]');
             if (history) {if(dialog.open)dialog.close();changeThread(history.dataset.thread);return}
             const remove=event.target.closest('[data-remove-file]');
@@ -298,10 +325,27 @@
             }
             if (action==='discover') catalog('发现');
             if (action==='notifications') heading('通知','<p>暂无通知</p>');
-            if (action==='account') heading('账号菜单','<div class="portal-tabs"><a class="portal-outline" href="#/welcome">返回管理后台</a><a class="portal-outline" href="#/portal-login">切换用户</a></div>');
+            if (action==='account') setAccountOpen(accountMenu.hidden);
+            if (action==='account-settings') {setAccountOpen(false);settings()}
+            if (action==='account-credits') {
+                setAccountOpen(false);
+                const count=data.threads.reduce((total,thread)=>total+thread.messages.filter(message=>message.user).length,0);
+                heading('我的积分','<div class="portal-card"><span>积分用量</span><b>不限额</b></div><div class="portal-card"><span>本浏览器演示发问</span><b>'+count+' 次</b></div>');
+            }
+            if (action==='account-admin') {setAccountOpen(false);switchView(checkAuth()?'welcome':'login')}
+            if (action==='account-logout') {
+                setAccountOpen(false);
+                sessionStorage.removeItem('vagent_portal_user');
+                sessionStorage.setItem('vagent_portal_signed_out','1');
+                switchView('portal-login');
+            }
         });
         root.addEventListener('keydown',event=>{
             if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k') {event.preventDefault();search()}
+            if (event.key==='Escape'&&!accountMenu.hidden) {
+                setAccountOpen(false,true);
+                return;
+            }
             if (event.key==='Escape'&&!picker.hidden) {
                 const returnToPlus=pickerMode==='cascade' && picker.contains(document.activeElement);
                 closePicker();
@@ -366,6 +410,7 @@
             const data=new FormData(event.currentTarget);
             if(!String(data.get('account')).trim()||!String(data.get('password')).trim()) return;
             sessionStorage.setItem('vagent_portal_user','demo');
+            sessionStorage.removeItem('vagent_portal_signed_out');
             switchView('portal');
         };
     });

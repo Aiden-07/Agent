@@ -246,7 +246,8 @@ function handleHashChange() {
     const viewName = path.replace(/^\//, ''); // Remove leading '/'
     
     // Auth Guard
-    if (viewName === 'portal' && !checkAuth() && !sessionStorage.getItem('vagent_portal_user')) {
+    if (viewName === 'portal' && (sessionStorage.getItem('vagent_portal_signed_out')
+        || (!checkAuth() && !sessionStorage.getItem('vagent_portal_user')))) {
         switchView('portal-login');
         return;
     }
