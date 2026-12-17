@@ -1,7 +1,7 @@
 // Router Logic for loading views
 
 const routes = {
-    'dashboard': { title: '仪表盘', file: 'views/dashboard.html' },
+    'dashboard': { title: '数据概览', file: 'views/platform.html' },
     'settings': { title: '系统设置', file: 'views/settings.html' },
     'settings-info': { title: '企业信息', file: 'views/settings-info.html' },
     'settings-sdk': { title: 'SDK配置', file: 'views/settings-sdk.html' },
@@ -47,7 +47,7 @@ window.handleLogin = function(e) {
         localStorage.setItem('vagent_token', 'mock_token_' + Date.now());
         localStorage.setItem('vagent_user', JSON.stringify({ name: 'Product Manager', email: email }));
         
-        switchView('dashboard');
+        switchView('welcome');
     }
 };
 
@@ -235,7 +235,7 @@ function switchView(viewName, params = null) {
 function handleHashChange() {
     const hash = window.location.hash.slice(1); // Remove '#'
     if (!hash) {
-        switchView('agent');
+        switchView('welcome');
         return;
     }
 

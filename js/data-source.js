@@ -134,6 +134,7 @@ LIMIT 30`,
                 ? item.grants.map(normalizeGrant)
                 : (defaults.grants || []),
             references: Array.isArray(item.references) ? item.references : (defaults.references || []),
+            updatedAt: item.updatedAt || item.createdAt || defaults.createdAt || nowString(),
             createdBy: item.createdBy || defaults.createdBy || 'Product Manager',
             createdAt: item.createdAt || defaults.createdAt || nowString(),
             lastTestedAt: item.lastTestedAt || defaults.lastTestedAt || '',
@@ -227,6 +228,7 @@ LIMIT 30`,
         const normalized = normalizeDataSource({
             ...(previous || {}),
             ...payload,
+            updatedAt: nowString(),
             id: payload.id || previous?.id || generateDataSourceId(),
             passwordMasked: payload.passwordPlain ? maskPassword(payload.passwordPlain) : (payload.passwordMasked || previous?.passwordMasked),
             lastTestedAt: payload.lastTestedAt || payload.lastTestResult ? (payload.lastTestedAt || nowString()) : previous?.lastTestedAt,
@@ -242,7 +244,7 @@ LIMIT 30`,
         const list = loadDataSources();
         const index = list.findIndex(item => item.id === id);
         if (index < 0) return list;
-        list[index] = normalizeDataSource({ ...list[index], ...patch }, index);
+        list[index] = normalizeDataSource({ ...list[index], ...patch, updatedAt: nowString() }, index);
         return saveDataSources(list);
     }
 
@@ -675,27 +677,22 @@ LIMIT 30`,
 
         tbody.innerHTML = filtered.map(item => {
             const connectionMeta = getConnectionStatusMeta(item);
-            const lifecycleMeta = getLifecycleStatusMeta(item.status);
             return `
                 <tr class="transition-colors hover:bg-gray-50">
                     <td class="px-5 py-4 min-w-0">
                         <button type="button" onclick="openDataSourceDetail('${escapeHtml(item.id)}')" class="block max-w-[220px] truncate text-left font-medium text-gray-900 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>
-                        <div class="mt-1 max-w-[220px] truncate text-xs text-gray-400" title="${escapeHtml(item.host)}">${escapeHtml(item.host)} / ${escapeHtml(item.database)}</div>
+
                     </td>
                     <td class="px-5 py-4 whitespace-nowrap text-gray-600">${getDbTypeText(item.dbType)}</td>
-                    <td class="px-5 py-4 whitespace-nowrap">
-                        <span class="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium ${lifecycleMeta.cls}">
-                            <i class="fa-solid ${lifecycleMeta.icon}" aria-hidden="true"></i>${lifecycleMeta.text}
-                        </span>
-                    </td>
+                    <td class="px-5 py-4">${escapeHtml(item.host)} / ${escapeHtml(item.database)}</td>
                     <td class="px-5 py-4 whitespace-nowrap">
                         <span class="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium ${connectionMeta.cls}">
                             <i class="fa-solid ${connectionMeta.icon}" aria-hidden="true"></i>${connectionMeta.text}
                         </span>
                     </td>
-                    <td class="px-5 py-4 whitespace-nowrap text-gray-600">${escapeHtml(item.createdBy)}</td>
-                    <td class="px-5 py-4 whitespace-nowrap text-xs text-gray-500">${escapeHtml(item.createdAt)}</td>
-                    <td class="px-5 py-4 whitespace-nowrap text-xs text-gray-500">${escapeHtml(item.lastTestedAt || '-')}</td>
+                    <td class="px-5 py-4 whitespace-nowrap text-gray-600">${escapeHtml(item.createdBy === "Product Manager" ? "管理" : getPermissionText(item.grants.find(g => g.targetId === "role-admin")?.permission))}</td>
+                    <td class="px-5 py-4">${escapeHtml(item.createdBy)}</td>
+                    <td class="px-5 py-4 whitespace-nowrap text-xs text-gray-500">${escapeHtml(item.updatedAt)}</td>
                     <td class="px-5 py-4 text-right whitespace-nowrap w-[172px]">
                         <div class="relative inline-flex items-center justify-end gap-1.5">
                             <button type="button" onclick="testDataSourceFromList('${escapeHtml(item.id)}', event)" class="inline-flex h-7 items-center justify-center rounded-md border border-blue-200 bg-blue-50 px-2.5 text-xs font-medium text-blue-700 hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20">测试连接</button>
@@ -842,6 +839,13 @@ LIMIT 30`,
         dataSourceState.status = 'all';
         dataSourceState.type = 'all';
         renderDataSourceList();
+    };
+
+    window.resetDataSourceFilters = function() {
+        document.getElementById('ds-search-input').value = '';
+        document.getElementById('ds-status-filter').value = 'all';
+        document.getElementById('ds-type-filter').value = 'all';
+        window.filterDataSources();
     };
 
     window.filterDataSources = function() {

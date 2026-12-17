@@ -1,15 +1,4 @@
 <div class="flex min-h-full flex-col gap-6 animate-fade-in" id="data-source-page">
-    <div class="flex flex-none flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-            <h2 class="text-lg font-semibold text-gray-900">数据源管理</h2>
-            <p class="mt-1 text-sm text-gray-500">统一管理数据库连接，供工作流中的数据库查询节点调用。</p>
-        </div>
-        <button type="button" onclick="openDataSourceModal()" class="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i>
-            新建数据源
-        </button>
-    </div>
-
     <div class="flex min-h-[420px] flex-1 flex-col overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm">
         <div class="flex flex-none flex-col gap-3 border-b border-gray-100 bg-gray-50 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
             <div class="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
@@ -30,7 +19,13 @@
                     <option value="mysql">MySQL</option>
                     <option value="postgresql">PostgreSQL</option>
                 </select>
+                <button type="button" onclick="filterDataSources()">查询</button>
+                <button type="button" onclick="resetDataSourceFilters()">重置</button>
             </div>
+        <button type="button" onclick="openDataSourceModal()" class="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            新建数据源
+        </button>
         </div>
 
         <div class="dt-scroll-wrap dt-scroll-fill rounded-inherit">
@@ -38,12 +33,12 @@
                 <thead class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 text-xs font-medium uppercase tracking-wider text-gray-500">
                     <tr>
                         <th class="px-5 py-3">数据源名称</th>
-                        <th class="px-5 py-3">数据库类型</th>
-                        <th class="px-5 py-3">状态</th>
-                        <th class="px-5 py-3">连接状态</th>
+                        <th class="px-5 py-3">类型</th>
+                        <th class="px-5 py-3">地址 / 库</th>
+                        <th class="px-5 py-3">最近测连结果</th>
+                        <th class="px-5 py-3">我的权限</th>
                         <th class="px-5 py-3">创建人</th>
-                        <th class="px-5 py-3">创建时间</th>
-                        <th class="px-5 py-3">最近测试时间</th>
+                        <th class="px-5 py-3">更新时间</th>
                         <th class="px-5 py-3 text-right">操作</th>
                     </tr>
                 </thead>

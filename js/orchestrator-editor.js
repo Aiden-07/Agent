@@ -2025,16 +2025,29 @@ const OPERATOR_OPTIONS = {
     text: [
         { label: '等于', value: 'eq' },
         { label: '不等于', value: 'neq' },
-        { label: '包含', value: 'contains' }
+        { label: '包含', value: 'contains' },
+        { label: '不包含', value: 'not_contains' },
+        { label: '为空', value: 'is_empty' },
+        { label: '不为空', value: 'is_not_empty' }
     ],
     number: [
         { label: '等于', value: 'eq' },
+        { label: '不等于', value: 'neq' },
+        { label: '包含', value: 'contains' },
+        { label: '不包含', value: 'not_contains' },
+        { label: '为空', value: 'is_empty' },
+        { label: '不为空', value: 'is_not_empty' },
         { label: '大于', value: 'gt' },
         { label: '小于', value: 'lt' },
         { label: '介于', value: 'between' }
     ],
     date: [
         { label: '等于', value: 'eq' },
+        { label: '不等于', value: 'neq' },
+        { label: '包含', value: 'contains' },
+        { label: '不包含', value: 'not_contains' },
+        { label: '为空', value: 'is_empty' },
+        { label: '不为空', value: 'is_not_empty' },
         { label: '早于', value: 'before' },
         { label: '晚于', value: 'after' },
         { label: '介于', value: 'between' },
@@ -2042,10 +2055,19 @@ const OPERATOR_OPTIONS = {
     ],
     single: [
         { label: '等于', value: 'eq' },
-        { label: '属于任一', value: 'in_any' }
+        { label: '不等于', value: 'neq' },
+        { label: '包含', value: 'contains' },
+        { label: '不包含', value: 'not_contains' },
+        { label: '为空', value: 'is_empty' },
+        { label: '不为空', value: 'is_not_empty' }
     ],
     multiple: [
-        { label: '包含任一', value: 'contains_any' }
+        { label: '等于', value: 'eq' },
+        { label: '不等于', value: 'neq' },
+        { label: '包含', value: 'contains' },
+        { label: '不包含', value: 'not_contains' },
+        { label: '为空', value: 'is_empty' },
+        { label: '不为空', value: 'is_not_empty' }
     ]
 };
 
@@ -2075,8 +2097,9 @@ function normalizeKnowledgeOperator(field, operator, kbId = null) {
         if (operator === 'lt') return 'before';
         if (operator === 'gt') return 'after';
     }
-    if (fieldMeta.type === 'single' && operator === 'contains') return 'in_any';
-    if (fieldMeta.type === 'multiple' && operator === 'contains') return 'contains_any';
+    // Migrate operators saved by the previous enum implementation.
+    if (fieldMeta.type === 'single' && operator === 'in_any') return 'contains';
+    if (fieldMeta.type === 'multiple' && operator === 'contains_any') return 'contains';
     return operator || '';
 }
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VAgent ????</title>
+    <title>AgentCore · 本地演示</title>
     
     <!-- External Libraries -->
     <script src="js/lib/tailwindcss.js"></script>
@@ -32,6 +32,7 @@
     </script>
     <link href="css/style.css" rel="stylesheet">
     <link href="css/data-tables.css?v=1.0.1" rel="stylesheet">
+    <link rel="stylesheet" href="css/platform.css?v=2">
 </head>
 <body class="bg-gray-50 h-screen flex overflow-hidden">
 
@@ -39,12 +40,12 @@
     <aside id="main-sidebar" class="w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col transition-all duration-300 z-50 flex-shrink-0 md:relative absolute inset-y-0 left-0 transform -translate-x-full md:translate-x-0">
         <!-- Logo Area -->
         <div class="sidebar-header h-16 flex items-center px-6 border-b border-gray-100 dark:border-gray-800 justify-between transition-all duration-300">
-            <div class="sidebar-logo-wrapper flex items-center overflow-hidden">
+            <a href="#/welcome" aria-label="返回欢迎页" class="sidebar-logo-wrapper flex items-center overflow-hidden">
                 <div class="w-8 h-8 flex-shrink-0 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold mr-3">
                     <i class="fa-solid fa-robot"></i>
                 </div>
-                <span class="text-xl font-bold text-gray-800 dark:text-gray-100 whitespace-nowrap transition-opacity duration-300" id="sidebar-logo-text">VAgent</span>
-            </div>
+                <span class="text-xl font-bold text-gray-800 dark:text-gray-100 whitespace-nowrap transition-opacity duration-300" id="sidebar-logo-text">AgentCore</span>
+            </a>
             <!-- Desktop Collapse Button -->
             <button id="sidebar-toggle-btn" class="hidden md:flex text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors flex-shrink-0" onclick="toggleSidebar()">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-5 h-5">
@@ -61,7 +62,7 @@
         <!-- Main Navigation -->
         <nav class="flex-1 overflow-y-auto py-4">
             <ul class="space-y-1 px-3">
-                <div class="px-3 pt-4 pb-2 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider nav-group-title transition-all duration-300">
+                <li class="nav-item"><a href="#/dashboard" data-platform-link="dashboard" title="数据概览" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-chart-line nav-icon mr-3"></i><span class="nav-text">数据概览</span></a></li><li class="nav-item"><a href="#/approvals" data-platform-link="approvals" title="审批中心" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-file-lines nav-icon mr-3"></i><span class="nav-text">审批中心</span></a></li><div class="px-3 pt-4 pb-2 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider nav-group-title transition-all duration-300">
                     构建
                 </div>
 
@@ -81,9 +82,7 @@
                     </a>
                 </li>
                 
-                <div class="px-3 pt-4 pb-2 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider nav-group-title transition-all duration-300">
-                    数据
-                </div>
+                <li class="nav-item"><a href="#/experts" data-platform-link="experts" title="专家管理" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-user nav-icon mr-3"></i><span class="nav-text">专家管理</span></a></li><li class="nav-group-title px-3 pt-4 pb-2 text-xs text-gray-500">数据与知识资产</li>
 
                 <!-- Knowledge Base -->
                 <li id="nav-knowledge" class="nav-item">
@@ -109,7 +108,7 @@
                     </a>
                 </li>
 
-                <div class="px-3 pt-4 pb-2 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider nav-group-title transition-all duration-300">
+                <li><details class="platform-sub"><summary title="语义资产"><i class="fa-solid fa-layer-group nav-icon mr-3"></i><span class="nav-text">语义资产</span></summary><ul><li class="nav-item"><a href="#/terms" data-platform-link="terms" title="术语管理" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-angle-right nav-icon mr-3"></i><span class="nav-text">术语管理</span></a></li><li class="nav-item"><a href="#/metrics" data-platform-link="metrics" title="指标管理" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-angle-right nav-icon mr-3"></i><span class="nav-text">指标管理</span></a></li></ul></details></li><li class="nav-group-title px-3 pt-4 pb-2 text-xs text-gray-500">智能问数</li><li><details class="platform-sub"><summary title="语义配置"><i class="fa-solid fa-layer-group nav-icon mr-3"></i><span class="nav-text">语义配置</span></summary><ul><li class="nav-item"><a href="#/semantic" data-platform-link="semantic" title="语义层" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-angle-right nav-icon mr-3"></i><span class="nav-text">语义层</span></a></li><li class="nav-item"><a href="#/domains" data-platform-link="domains" title="业务域管理" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-angle-right nav-icon mr-3"></i><span class="nav-text">业务域管理</span></a></li><li class="nav-item"><a href="#/time-rules" data-platform-link="time-rules" title="时间规则" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-angle-right nav-icon mr-3"></i><span class="nav-text">时间规则</span></a></li><li class="nav-item"><a href="#/templates" data-platform-link="templates" title="问题模板库" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-angle-right nav-icon mr-3"></i><span class="nav-text">问题模板库</span></a></li><li class="nav-item"><a href="#/examples" data-platform-link="examples" title="示例库" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-angle-right nav-icon mr-3"></i><span class="nav-text">示例库</span></a></li></ul></details></li><li class="nav-item"><a href="#/releases" data-platform-link="releases" title="构建与发布" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-rocket nav-icon mr-3"></i><span class="nav-text">构建与发布</span></a></li><li class="nav-item"><a href="#/badcases" data-platform-link="badcases" title="Badcase 池" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-file-lines nav-icon mr-3"></i><span class="nav-text">Badcase 池</span></a></li><li class="nav-item"><a href="#/cache" data-platform-link="cache" title="可信缓存" class="nav-link-content px-3 py-2.5 rounded-lg"><i class="fa-solid fa-database nav-icon mr-3"></i><span class="nav-text">可信缓存</span></a></li><div class="px-3 pt-4 pb-2 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider nav-group-title transition-all duration-300">
                     组件
                 </div>
 
@@ -430,14 +429,15 @@
     <!-- Scripts -->
     <script src="js/utils.js?v=1.0.4"></script>
     <script src="js/data-table.js"></script>
-    <script src="js/preview-inline-views.js?v=1.0.4"></script>
+    <script src="js/preview-inline-views.js?v=1.0.5"></script>
     <script>localStorage.setItem('vagent_token', localStorage.getItem('vagent_token') || 'preview_token'); localStorage.setItem('vagent_user', localStorage.getItem('vagent_user') || JSON.stringify({ name: 'Product Manager', email: 'pm@vagent.ai' }));</script>
     <script src="js/router.js?v=1.0.4"></script>
+    <script src="js/platform.js?v=2"></script>
     <script src="js/settings-logs.js"></script>
     <script src="js/auth-logic.js"></script>
     <script src="js/agent.js?v=1.1.1"></script>
     <script src="js/orchestrator.js"></script>
-    <script src="js/data-source.js?v=1.0.12"></script>
+    <script src="js/data-source.js?v=1.0.13"></script>
     <script src="js/orchestrator-editor.js?v=1.2.28"></script>
     <script src="js/source-references.js?v=1.0.3"></script>
     <script src="js/knowledge.js?v=1.4.9"></script>
