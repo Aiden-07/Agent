@@ -1,8 +1,21 @@
 (() => {
     const builtIn = [
-        {id:'analyst',name:'经营分析专家',description:'拆解业务指标、分析趋势和异常。',answer:'先确定目标指标和统计口径，再按时间、区域和渠道拆分。对照上一周期，优先检查贡献最大的变化，并用样本数据验证原因。'},
-        {id:'writer',name:'文案策划专家',description:'提炼卖点、设计受众和文案结构。',answer:'先确定目标读者和希望他们采取的行动。用一个具体场景开头，给出用户收益和可验证的证据，最后用一句明确的行动指引收尾。'},
-        {id:'support',name:'员工服务专家',description:'整理制度、流程和员工服务指引。',answer:'先明确适用人员与时间范围，再确认当前规则及负责部门。将操作按申请、审批和结果查询三步列出。'}
+        {id:'writer',name:'公文写作专家',mark:'公',color:'#2f6eff',description:'起草通知、函件和内部公文。',answer:'关于开展内部培训的通知\n\n一、培训对象：各部门相关员工。\n二、培训内容：业务流程与实操答疑。\n三、参加方式：请各部门汇总报名名单，时间和地点以最终通知为准。'},
+        {id:'analyst',name:'经营报告专家',mark:'营',color:'#136f93',description:'根据指标生成经营报告。',answer:'一、核心指标\n建议汇总销售额、订单量、客单价，并列出当期与上期口径。\n\n二、异常变化\n按门店和渠道拆分，识别变动最大的项目。\n\n三、行动建议\n对异常门店核查客流、转化率和断货情况，下周跟踪改善结果。'},
+        {id:'project',name:'项目周报专家',mark:'周',color:'#6d55c7',description:'提炼项目进展、风险和下周计划。',answer:'一、已完成事项\n整理本周已验收交付和里程碑。\n\n二、风险与阻塞\n记录未关闭风险、影响范围和待确认负责人。\n\n三、下周计划\n优先关闭阻塞，并明确各项计划的交付时间。'},
+        {id:'meeting',name:'会议纪要专家',mark:'会',color:'#177e69',description:'整理会议结论和可追踪的待办。',answer:'一、会议结论\n记录已达成共识的事项。\n\n二、行动项\n逐条列出任务、负责人、截止时间。\n\n三、待确认事项\n补充缺失信息，并在下次会议前跟进。'}
+    ];
+    const commands = [
+        {id:'notice',name:'起草通知',expert:'writer',prompt:'请根据员工培训安排，起草一份面向各部门员工的培训通知。'},
+        {id:'report',name:'生成经营报告',expert:'analyst',prompt:'请根据门店月度经营数据生成经营报告，包含核心指标、异常变化和行动建议。'},
+        {id:'minutes',name:'整理会议纪要',expert:'meeting',prompt:'请整理项目例会纪要，提取会议结论、负责人和截止时间。'}
+    ];
+    const documents = ['员工培训安排','门店月度经营数据','项目进展记录','项目例会记录'].map((name,index)=>({id:'doc-'+index,name,source:'在线资料'}));
+    const menu = [
+        {name:'添加资料',icon:'paperclip'},
+        {name:'专家',icon:'user'},
+        {name:'技能',icon:'wand-magic-sparkles'},
+        {name:'连接器',icon:'plug'}
     ];
     const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -30,10 +43,12 @@
         let active = null;
         let selected = '';
         let accessory = '';
-        let pickerType = '专家';
+        let attachments = [];
+        let pickerMode = '';
+        const plus = composer.querySelector('[data-action=plus]');
         const experts = () => [...builtIn,...data.experts];
         const current = () => data.threads.find(thread=>thread.id===active);
-        const options = {技能:[{id:'bug',name:'提bug',description:'整理问题描述与复现步骤'}],连接器:[{id:'docs',name:'示例文档库',description:'在演示文档中查找资料'}]};
+        const options = {技能:commands.map(command=>({...command,description:command.prompt})),连接器:[{id:'docs',name:'演示文档库',description:'浏览和引用工作区示例资料'}]};
 
         function heading(title,body) {
             dialog.innerHTML = '<header><h2>'+escape(title)+'</h2><button type="button" data-close aria-label="关闭">✕</button></header>'+body;
@@ -51,16 +66,21 @@
                 (message.user?'':'<b>'+escape(message.name)+'</b>')+escape(message.text)+'</article>'
             ).join('');
             const expert = experts().find(item=>item.id===selected);
-            root.querySelector('.portal-selection').innerHTML = expert || accessory
-                ? '<button type="button" data-action="picker" aria-label="更换专家">'+escape([expert?.name,accessory].filter(Boolean).join(' · '))+' ⌄</button>' : '';
+            root.querySelector('.portal-selection').innerHTML = (expert || accessory
+                ? '<button type="button" data-action="picker" aria-label="更换专家">'+escape([expert?.name,accessory].filter(Boolean).join(' · '))+' ⌄</button>' : '')
+                + attachments.map((file,index)=>'<button type="button" data-remove-file="'+index+'" aria-label="移除 '+escape(file.name)+'">'+escape(file.name)+' ×</button>').join('');
+            root.querySelectorAll('[data-shortcut]').forEach(button=>{
+                button.setAttribute('aria-pressed',String(button.dataset.shortcut===selected));
+            });
             threadArea.scrollTop = threadArea.scrollHeight;
         }
         function changeThread(id) {
             active = id;
             selected = current()?.expert || '';
             accessory = '';
+            attachments = [];
             input.value = '';
-            picker.hidden = true;
+            closePicker();
             composer.querySelector('[type=submit]').disabled = true;
             draw();
         }
@@ -72,26 +92,117 @@
             } else accessory=item.name;
             input.value=input.value.replace(/(?:^|\s)@[\S]*$/,'').trimEnd();
             composer.querySelector('[type=submit]').disabled=!input.value.trim();
-            picker.hidden=true;
+            closePicker();
             if (dialog.open) dialog.close();
             draw();
             input.focus();
         }
-        function showPicker(type=pickerType, filter='') {
-            pickerType=type;
-            const list = (type==='专家'?experts():options[type]).filter(item=>item.name.includes(filter));
+        function closePicker() {
+            picker.hidden=true;
+            pickerMode='';
+            plus.setAttribute('aria-expanded','false');
+        }
+        function applyCommand(command) {
+            choose(experts().find(expert=>expert.id===command.expert),'专家');
+            input.value=command.prompt;
+            composer.querySelector('[type=submit]').disabled=false;
+            input.focus();
+        }
+        function addAttachments(files) {
+            for (const file of files) {
+                if (!attachments.some(item=>item.id===file.id)) attachments.push(file);
+            }
+            closePicker();
+            draw();
+            input.focus();
+        }
+        const filesInput=root.querySelector('.portal-file-input');
+        filesInput.onchange=()=>{
+            addAttachments([...filesInput.files].map(file=>({id:file.name+':'+file.size+':'+file.lastModified,name:file.name,source:'本地文件'})));
+            filesInput.value='';
+        };
+        function onlineFiles() {
+            closePicker();
+            heading('选择在线文件','<form><div class="portal-online-files">'+documents.map(file=>
+                '<label><input type="checkbox" name="document" value="'+file.id+'"> '+escape(file.name)+'</label>').join('')+
+                '</div><button class="portal-primary">添加所选文件</button></form>');
+            dialog.querySelector('form').onsubmit=event=>{
+                event.preventDefault();
+                const ids=new FormData(event.currentTarget).getAll('document');
+                dialog.close();
+                addAttachments(documents.filter(file=>ids.includes(file.id)));
+            };
+        }
+        function optionRows(type,filter='') {
+            const list=(type==='专家'?experts():type==='命令'?commands:options[type]).filter(item=>item.name.includes(filter));
+            return list.map(item=>'<button type="button" data-option="'+escape(item.id)+'"><b>'+escape(type==='命令'?'/'+item.name:item.name)+'</b>'
+                +(item.description?'<small>'+escape(item.description)+'</small>':'')+'</button>').join('')||
+                '<small>没有找到匹配项</small>';
+        }
+        function bindOptions(container,type) {
+            const list=type==='专家'?experts():type==='命令'?commands:options[type];
+            container.querySelectorAll('[data-option]').forEach(button=>{
+                button.onclick=()=>{
+                    const item=list.find(entry=>entry.id===button.dataset.option);
+                    if(type==='命令'||type==='技能') applyCommand(item);
+                    else choose(item,type);
+                };
+            });
+        }
+        function showPicker(type='专家',filter='') {
+            pickerMode='quick';
+            picker.classList.remove('is-cascade');
             picker.hidden=false;
-            picker.innerHTML='<div class="portal-tabs" role="tablist">'+['专家','技能','连接器'].map(name=>
-                '<button type="button" role="tab" aria-selected="'+(name===type)+'" data-picker-tab="'+name+'">'+name+'</button>').join('')+'</div>'+
-                list.map(item=>'<button type="button" data-option="'+item.id+'">'+escape(item.name)+'<small>'+escape(item.description)+'</small></button>').join('')+
-                (list.length?'':'<small>没有找到匹配项</small>');
+            plus.setAttribute('aria-expanded','false');
+            picker.innerHTML=(type==='命令'?'':'<div class="portal-tabs" role="tablist">'+menu.slice(1).map(({name})=>
+                '<button type="button" role="tab" aria-selected="'+(name===type)+'" data-picker-tab="'+name+'">'+name+'</button>').join('')+'</div>')
+                +optionRows(type,filter);
             picker.querySelectorAll('[data-picker-tab]').forEach(button=>button.onclick=()=>showPicker(button.dataset.pickerTab));
-            picker.querySelectorAll('[data-option]').forEach(button=>button.onclick=()=>choose(list.find(item=>item.id===button.dataset.option),type));
+            bindOptions(picker,type);
+        }
+        function showCascade() {
+            pickerMode='cascade';
+            picker.classList.add('is-cascade');
+            picker.hidden=false;
+            plus.setAttribute('aria-expanded','true');
+            picker.innerHTML='<div class="portal-cascade-list">'+menu.map(({name,icon})=>
+                '<button type="button" data-category="'+name+'" aria-expanded="false"><i class="fa-solid fa-'+icon+'" aria-hidden="true"></i><span>'+name+'</span><i class="fa-solid fa-angle-right" aria-hidden="true"></i></button>').join('')
+                +'</div><div class="portal-submenu" hidden></div>';
+            const submenu=picker.querySelector('.portal-submenu');
+            const categories=[...picker.querySelectorAll('[data-category]')];
+            function expand(button,focus=false) {
+                const name=button.dataset.category;
+                categories.forEach(item=>item.setAttribute('aria-expanded',String(item===button)));
+                submenu.hidden=false;
+                if(name==='添加资料') {
+                    submenu.innerHTML='<button type="button" data-local><i class="fa-solid fa-paperclip" aria-hidden="true"></i> 上传本地文件</button><button type="button" data-online><i class="fa-regular fa-folder" aria-hidden="true"></i> 选择在线文件</button>';
+                    submenu.querySelector('[data-local]').onclick=()=>{closePicker();filesInput.click()};
+                    submenu.querySelector('[data-online]').onclick=onlineFiles;
+                } else {
+                    submenu.innerHTML=optionRows(name);
+                    bindOptions(submenu,name);
+                }
+                if(focus) submenu.querySelector('button')?.focus();
+            }
+            categories.forEach(button=>{
+                button.onpointerenter=()=>expand(button);
+                button.onclick=()=>expand(button);
+                button.onkeydown=event=>{
+                    if(event.key==='ArrowRight') {event.preventDefault();expand(button,true)}
+                };
+            });
+            submenu.onkeydown=event=>{
+                if(event.key==='ArrowLeft') {
+                    event.preventDefault();
+                    categories.find(button=>button.getAttribute('aria-expanded')==='true')?.focus();
+                    submenu.hidden=true;
+                }
+            };
         }
         function catalog(tab='我的专家') {
             const tabs=['我的专家','工作区专家','发现','技能','连接器'];
             const entries = tab==='我的专家' ? experts().filter(item=>data.installed.includes(item.id)||data.experts.includes(item))
-                : tab==='工作区专家' ? builtIn.slice(0,2) : tab==='发现' ? builtIn : options[tab];
+                : tab==='工作区专家' ? builtIn : tab==='发现' ? builtIn : options[tab];
             heading('专家 · 技能 · 连接器',
                 '<p>选择专家后，会话将以该专家身份回答。</p><div class="portal-tabs"><button type="button" data-create>对话式创建我的专家</button><button type="button" data-advanced>高级模式</button></div>'+
                 '<div class="portal-tabs" role="tablist">'+tabs.map(name=>'<button role="tab" type="button" data-tab="'+name+'" aria-selected="'+(name===tab)+'">'+name+'</button>').join('')+'</div>'+
@@ -120,7 +231,7 @@
         }
         function localPanel(key,tab) {
             const config=panels[key];
-            const index=tab ?? (key==='approval'?0:0);
+            const index=tab ?? 0;
             const records = index===(key==='approval'?1:0) ? data[key] : [];
             heading(config.title,
                 '<div class="portal-tabs" role="tablist">'+config.tabs.map((name,i)=>'<button type="button" role="tab" data-index="'+i+'" aria-selected="'+(i===index)+'">'+name+'</button>').join('')+'</div>'+
@@ -157,9 +268,15 @@
         root.addEventListener('click',event=>{
             const history=event.target.closest('[data-thread]');
             if (history) {if(dialog.open)dialog.close();changeThread(history.dataset.thread);return}
+            const remove=event.target.closest('[data-remove-file]');
+            if(remove) {attachments.splice(Number(remove.dataset.removeFile),1);draw();return}
+            const shortcut=event.target.closest('[data-shortcut]');
+            if(shortcut) {choose(experts().find(item=>item.id===shortcut.dataset.shortcut),'专家');return}
+            const command=event.target.closest('[data-command]');
+            if(command) {applyCommand(commands.find(item=>item.id===command.dataset.command));return}
             const button=event.target.closest('[data-action]');
             if (!button) {
-                if (!picker.contains(event.target)&&event.target!==input) picker.hidden=true;
+                if (!picker.contains(event.target)&&event.target!==input) closePicker();
                 return;
             }
             const action=button.dataset.action;
@@ -172,25 +289,34 @@
             if (action==='catalog') catalog();
             if (panels[action]) localPanel(action);
             if (action==='assistant') catalog('工作区专家');
-            if (action==='picker') {if(picker.hidden)showPicker();else picker.hidden=true}
+            if (action==='picker') {if(pickerMode==='quick')closePicker();else showPicker()}
+            if (action==='plus') {if(pickerMode==='cascade')closePicker();else showCascade()}
             if (action==='web') {
                 const enabled=button.getAttribute('aria-pressed')!=='true';
                 button.setAttribute('aria-pressed',String(enabled));
                 button.title=enabled?'已开启 · 演示模式':'开启联网搜索';
             }
-            if (action==='command') {accessory='提bug';draw();input.focus()}
+            if (action==='discover') catalog('发现');
             if (action==='notifications') heading('通知','<p>暂无通知</p>');
             if (action==='account') heading('账号菜单','<div class="portal-tabs"><a class="portal-outline" href="#/welcome">返回管理后台</a><a class="portal-outline" href="#/portal-login">切换用户</a></div>');
         });
         root.addEventListener('keydown',event=>{
             if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k') {event.preventDefault();search()}
-            if (event.key==='Escape') picker.hidden=true;
+            if (event.key==='Escape'&&!picker.hidden) {
+                const returnToPlus=pickerMode==='cascade' && picker.contains(document.activeElement);
+                closePicker();
+                if(returnToPlus)plus.focus();
+            }
         });
         input.addEventListener('input',()=>{
             composer.querySelector('[type=submit]').disabled=!input.value.trim();
             const mention=input.value.match(/(?:^|\s)@([^\s]*)$/);
             if (mention) showPicker('专家',mention[1]);
-            else picker.hidden=true;
+            else {
+                const command=input.value.match(/^\/([^\s]*)$/);
+                if(command) showPicker('命令',command[1]);
+                else closePicker();
+            }
         });
         input.addEventListener('keydown',event=>{
             if (event.key==='Enter'&&!event.shiftKey&&!event.isComposing) {
@@ -210,17 +336,26 @@
                 data.threads.unshift(thread);
             }
             const expert=experts().find(item=>item.id===selected);
-            const reply = expert?.answer || (accessory==='提bug'
-                ? '请按问题现象、复现步骤、预期结果和实际结果记录。我可以据此整理缺陷单。'
-                : '建议先明确目标和已有信息，再把任务拆成几个可执行步骤。');
-            thread.messages.push({user:true,text:question},{name:expert?.name||'通用助理',text:'关于「'+question+'」：'+reply});
+            const salesReport='一、核心指标\n本月销售额 128 万元，环比增长 6.7%，订单 8,240 单，客单价约 155 元。\n\n二、异常变化\n东区门店销售额增长 12%，西区下滑 4%。优先核查西区重点门店的客流与转化。\n\n三、行动建议\n运营团队本周检查西区缺货与陈列情况，下周复盘进店转化率。';
+            const hasSalesDocument=attachments.some(file=>file.id==='doc-1');
+            const reply=expert?.id==='analyst'&&hasSalesDocument ? salesReport
+                : expert?.answer||'建议先明确目标和已有信息，再把任务拆成几个可执行步骤。';
+            const names=attachments.map(file=>file.name);
+            thread.messages.push({user:true,text:question+(names.length?'\n资料：'+names.join('、'):'')},
+                {name:expert?.name||'通用助理',text:reply});
+            attachments=[];
             persist();
             input.value='';
-            picker.hidden=true;
+            closePicker();
             composer.querySelector('[type=submit]').disabled=true;
             draw();
             input.focus();
         };
+        root.querySelector('.portal-experts').innerHTML=builtIn.map(expert=>
+            '<button type="button" data-shortcut="'+expert.id+'"><span class="portal-expert-avatar" style="--avatar-color:'+expert.color+'">'+expert.mark+'</span><span>'+expert.name+'</span></button>').join('')
+            +'<button type="button" data-action="discover"><span class="portal-expert-avatar more">···</span><span>更多专家</span></button>';
+        root.querySelector('.portal-command-list').innerHTML=commands.map(command=>
+            '<button type="button" data-command="'+command.id+'"><small>工作区</small><b>/'+command.name+'</b><span>'+escape(command.prompt)+'</span></button>').join('');
         draw();
     }
 
